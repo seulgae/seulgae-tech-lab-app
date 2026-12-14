@@ -19,7 +19,7 @@
 - 로컬 DB: Room(+ FTS4 검색). 설정·토큰: DataStore + Android Keystore 암호화.
 - 네트워크: Retrofit + OkHttp + kotlinx.serialization. 백그라운드 동기화: WorkManager.
 - 의존성 주입: 수동 컨테이너(Hilt 없이, 1인 앱이라 단순하게).
-- 모듈: `app`(화면) / `core`(순수 Kotlin: 채점·복습 일정·문제 JSON 검증·동기화 병합) — `core`는 JVM 단위 테스트로 빠르게 검증.
+- 모듈: 오디세이와 같은 단일 `:app` 모듈. 채점·복습 일정·문제 JSON 검증·동기화 병합은 안드로이드에 의존하지 않는 순수 Kotlin 클래스로 두고 JVM 단위 테스트로 검증.
 - 마크다운: commonmark-java로 파싱 → 직접 만든 Compose 렌더러. 이유: 웹의 확장(콜아웃·접기)과 **필기의 블록 기준점(block_index/hash)** 을 웹과 같게 계산해야 해서 블록 단위 제어가 필요. 코드 하이라이트는 간단한 토큰 색칠.
 
 ## 4. 화면 [제안] (웹 모바일 UI 기준)
@@ -56,7 +56,7 @@
 
 ## 7. 테스트·배포 [제안]
 - core: JVM 단위 테스트. Room·동기화: Robolectric/계측 테스트. 서버: 기존 Spring 테스트에 동기화 API 테스트 추가.
-- 배포: 개인용 APK 직접 설치(서명 키는 PC에 보관). Play 스토어는 하지 않음.
+- 배포: PC에서 서명한 APK를 폰으로 옮겨 설치(서명 키는 PC에 보관, 커밋 금지). Play 스토어는 하지 않음.
 - 서버 변경은 기존 저장소에서 PR, 앱은 새 저장소.
 
 ## 8. 단계
@@ -67,10 +67,11 @@
 5. 앱: 동기화 엔진·상태 표시·충돌 기록
 6. 첫 동기화(서버 데이터 전부 내려받기), APK 빌드, 실제 폰 확인
 
-## 9. 확인 필요 [확인 필요]
-1. 폰에서 서버 접속 주소: 지금 폰으로 블로그에 어떤 주소로 접속하는지. (PC에 Tailscale이 설치되어 있어, 폰에도 Tailscale을 깔아 그 주소로 붙는 방법이 가장 간단해 보임)
-2. 개발 환경: 이 PC에 Android Studio/SDK가 없다. 설치 필요(사용자가 직접).
-3. ~~앱 저장소~~ → [결정] github.com/seulgae/seulgae-tech-lab-app (공개 저장소이므로 서버 주소·키 같은 비밀은 커밋하지 않는다)
+## 9. 확정 사항 (2026-12-15)
+1. [결정] 서버 동기화 주소: 기존 블로그 서버(Tailscale Funnel 공개 주소, 폰에 Tailscale 불필요). 공개 저장소이므로 주소는 커밋하지 않고 `local.properties`의 `lab.serverUrl`로 빌드에 넣는다(설정 화면에서 바꿀 수 있음).
+2. [결정] 웹(PC·폰 브라우저)과 안드로이드 APK가 같은 서버 DB로 연동된다고 보고 개발한다.
+3. [결정] 개발 환경: 이 PC의 Android SDK(C:\Users\r1605\Android\Sdk, platform 37.2)로 `gradlew` 빌드. 빌드 구성·서명(`keystore.properties`)·패키지 구조는 슬개 오디세이 앱(seulgae-odyssey-app)과 맞춘다. APK는 PC에서 빌드해 폰으로 옮겨 설치(CI 빌드 없음).
+4. [결정] 앱 저장소: github.com/seulgae/seulgae-tech-lab-app (공개 → 서버 주소·토큰·서명 키 커밋 금지).
 
 ## 10. 빌더에게 맡기는 것
 화면 세부 배치, 아이콘, 애니메이션, 패키지 구조 세부, 라이브러리 버전.
