@@ -136,4 +136,19 @@ class PostRepositoryTest {
         assertNotNull(raw("spring-tx").deletedAt)
         assertTrue(repo.observeCategoryCounts(null).first().isEmpty())
     }
+
+    @Test
+    fun 검색은_제목_요약_본문_부분_일치_대소문자_무시_삭제_제외() = runBlocking {
+        repo.create(PostForm("a", "Spring 트랜잭션", "", "", "", "본문", PostStatus.DRAFT)).getOrThrow()
+        repo.create(PostForm("b", "인덱스", "B-Tree 요약", "", "", "본문", PostStatus.DONE)).getOrThrow()
+        repo.create(PostForm("c", "락", "", "", "", "MVCC 와 100% 이해", PostStatus.DRAFT)).getOrThrow()
+        assertEquals(listOf("a"), repo.search("spring").map { it.slug })
+        assertEquals(listOf("a"), repo.search("잭션").map { it.slug })
+        assertEquals(listOf("b"), repo.search("b-tree").map { it.slug })
+        assertEquals(listOf("c"), repo.search("100%").map { it.slug })
+        assertTrue(repo.search("10_%").isEmpty())
+        assertTrue(repo.search("  ").isEmpty())
+        repo.delete("a")
+        assertTrue(repo.search("spring").isEmpty())
+    }
 }

@@ -7,6 +7,7 @@ import com.seulgae.techlab.app.post.PostError
 import com.seulgae.techlab.app.post.PostForm
 import com.seulgae.techlab.app.post.PostRules
 import com.seulgae.techlab.app.post.PostStatus
+import com.seulgae.techlab.app.search.SearchQuery
 import kotlinx.coroutines.flow.Flow
 import kotlinx.coroutines.flow.map
 import java.time.Clock
@@ -36,6 +37,12 @@ class PostRepository(
 
     /** 카테고리 이름 목록(글쓰기 제안용). */
     fun observeCategoryLabels(): Flow<List<String>> = dao.observeCategories().map { list -> list.map { it.label } }
+
+    /** 제목·요약·본문 부분 일치 검색(서버와 같은 방식, 최신 작성 먼저). 빈 검색어는 빈 목록. */
+    suspend fun search(input: String): List<Post> {
+        val pattern = SearchQuery.toLikePattern(input) ?: return emptyList()
+        return dao.search(pattern).map { it.toPost() }
+    }
 
     /** 삭제되지 않은 글 하나. */
     suspend fun get(slug: String): Post? = dao.getLive(slug)?.toPost()

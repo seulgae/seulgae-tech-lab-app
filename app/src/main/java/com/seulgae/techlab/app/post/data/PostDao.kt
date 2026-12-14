@@ -48,6 +48,17 @@ interface PostDao {
     )
     suspend fun getLive(slug: String): PostWithCategory?
 
+    @Query(
+        """
+        SELECT p.*, c.label AS categoryLabel FROM post p
+        LEFT JOIN category c ON c.uid = p.categoryUid
+        WHERE p.deletedAt IS NULL
+          AND (p.title LIKE :pattern ESCAPE '\' OR p.summary LIKE :pattern ESCAPE '\' OR p.bodyMd LIKE :pattern ESCAPE '\')
+        ORDER BY p.createdAt DESC
+        """,
+    )
+    suspend fun search(pattern: String): List<PostWithCategory>
+
     @Query("SELECT * FROM post WHERE slug = :slug")
     suspend fun findAnyBySlug(slug: String): PostEntity?
 
