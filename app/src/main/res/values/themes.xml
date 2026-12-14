@@ -1,0 +1,10 @@
+<?xml version="1.0" encoding="utf-8"?>
+<resources>
+    <!-- 웹 블로그 기본(다크) 테마와 같은 검정 바탕 -->
+    <style name="Theme.TechLab" parent="@android:style/Theme.Material.NoActionBar">
+        <item name="android:windowBackground">@color/techlab_paper</item>
+        <item name="android:statusBarColor">@color/techlab_paper</item>
+        <item name="android:navigationBarColor">@color/techlab_paper</item>
+        <item name="android:windowLightStatusBar">false</item>
+    </style>
+</resources>
