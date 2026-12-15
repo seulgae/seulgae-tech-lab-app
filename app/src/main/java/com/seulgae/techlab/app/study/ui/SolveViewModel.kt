@@ -65,6 +65,8 @@ class SolveViewModel(
     private val postUid: String?,
     private val categoryUid: String?,
     private val shuffle: (List<StudyQuestion>) -> List<StudyQuestion> = { it.shuffled() },
+    /* 풀이를 마치거나 기록하고 그만둘 때(동기화 요청) */
+    private val onRecorded: () -> Unit = {},
 ) : ViewModel() {
     private val _state = MutableStateFlow(SolveState())
     val state: StateFlow<SolveState> = _state
@@ -147,6 +149,7 @@ class SolveViewModel(
     fun next() {
         viewModelScope.launch {
             if (!record()) return@launch
+            val finished = _state.value.last
             _state.update { s ->
                 val done = s.results + SolveResult(s.current!!, s.outcome!!.result!!)
                 if (s.last) {
@@ -155,13 +158,17 @@ class SolveViewModel(
                     s.copy(results = done, index = s.index + 1, outcome = null, choice = null, text = "")
                 }
             }
+            if (finished) onRecorded()
         }
     }
 
     /** 그만 풀기: 결과까지 본 문제는 기록한 뒤 떠난다. */
     fun stop(onLeave: () -> Unit) {
         viewModelScope.launch {
-            if (_state.value.outcome?.result != null && !record()) return@launch
+            if (_state.value.outcome?.result != null) {
+                if (!record()) return@launch
+                onRecorded()
+            }
             onLeave()
         }
     }
@@ -174,7 +181,7 @@ class SolveViewModel(
             object : ViewModelProvider.Factory {
                 @Suppress("UNCHECKED_CAST")
                 override fun <T : ViewModel> create(modelClass: Class<T>): T =
-                    SolveViewModel(container.studyRepository, mode, postUid, categoryUid) as T
+                    SolveViewModel(container.studyRepository, mode, postUid, categoryUid, onRecorded = container.syncScheduler::requestNow) as T
             }
     }
 }

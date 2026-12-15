@@ -1,5 +1,7 @@
 package com.seulgae.techlab.app.data
 
+import com.seulgae.techlab.app.sync.data.SyncConflictEntity
+import com.seulgae.techlab.app.sync.data.SyncDao
 import androidx.room.AutoMigration
 import androidx.room.Database
 import androidx.room.RoomDatabase
@@ -17,13 +19,13 @@ import com.seulgae.techlab.app.post.data.PostEntity
  * 앱의 Room 데이터베이스. 1단계 APK 를 깔아 둔 폰의 글이 지워지지 않게 버전을 올릴 때는 자동 이전을 둔다.
  *
  * @author 길태형
- * @version 1.2, 학습실 문제·풀이 기록 표 추가(v3)
+ * @version 1.3, 동기화 충돌 기록 표 추가(v4)
  */
 @Database(
-    entities = [CategoryEntity::class, PostEntity::class, NoteEntity::class, QuestionEntity::class, AttemptEntity::class],
-    version = 3,
+    entities = [CategoryEntity::class, PostEntity::class, NoteEntity::class, QuestionEntity::class, AttemptEntity::class, SyncConflictEntity::class],
+    version = 4,
     exportSchema = true,
-    autoMigrations = [AutoMigration(from = 1, to = 2), AutoMigration(from = 2, to = 3)],
+    autoMigrations = [AutoMigration(from = 1, to = 2), AutoMigration(from = 2, to = 3), AutoMigration(from = 3, to = 4)],
 )
 @TypeConverters(Converters::class)
 abstract class AppDatabase : RoomDatabase() {
@@ -32,6 +34,8 @@ abstract class AppDatabase : RoomDatabase() {
     abstract fun noteDao(): NoteDao
 
     abstract fun studyDao(): StudyDao
+
+    abstract fun syncDao(): SyncDao
 
     companion object {
         const val NAME = "techlab.db"
