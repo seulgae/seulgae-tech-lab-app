@@ -150,7 +150,8 @@ fun NoteLayer(
                         live.addAll(pts)
                     }
                 }
-                change.consume()
+                /* 쓰는 동안에는 손바닥 등 다른 터치로도 스크롤되지 않게 모두 소비(웹 touchmove preventDefault 와 같음) */
+                event.changes.forEach { it.consume() }
                 if (!change.pressed) break
             }
             if (!erasing && live.isNotEmpty()) {
