@@ -12,6 +12,12 @@ import com.seulgae.techlab.app.post.ui.HomeScreen
 import com.seulgae.techlab.app.post.ui.PostDetailScreen
 import com.seulgae.techlab.app.post.ui.WriteScreen
 import com.seulgae.techlab.app.search.ui.SearchScreen
+import com.seulgae.techlab.app.study.data.SolveMode
+import com.seulgae.techlab.app.study.ui.QuestionGeneratorScreen
+import com.seulgae.techlab.app.study.ui.SolveScreen
+import com.seulgae.techlab.app.study.ui.StudyHomeScreen
+import com.seulgae.techlab.app.study.ui.StudySetScreen
+import com.seulgae.techlab.app.study.ui.WrongNoteScreen
 
 /** 화면 경로 */
 object Routes {
@@ -20,14 +26,26 @@ object Routes {
     const val WRITE = "write"
     const val EDIT = "write/{slug}"
     const val SEARCH = "search"
+    const val STUDY = "study"
+    const val SOLVE = "study/solve?mode={mode}&post={post}&category={category}"
+    const val STUDY_SET = "study/set/{slug}"
+    const val WRONG = "study/wrong"
+    const val GENERATE = "study/generate/{slug}"
 
     fun post(slug: String) = "post/${Uri.encode(slug)}"
 
     fun edit(slug: String) = "write/${Uri.encode(slug)}"
+
+    fun solve(mode: SolveMode, postUid: String?, categoryUid: String?) =
+        "study/solve?mode=${mode.code}" + (postUid?.let { "&post=${Uri.encode(it)}" } ?: "") + (categoryUid?.let { "&category=${Uri.encode(it)}" } ?: "")
+
+    fun studySet(slug: String) = "study/set/${Uri.encode(slug)}"
+
+    fun generate(slug: String) = "study/generate/${Uri.encode(slug)}"
 }
 
 /**
- * 홈·글 상세·글쓰기·검색을 잇는 내비게이션.
+ * 홈·글 상세·글쓰기·검색·학습실(홈·풀이·문제집·오답 노트·문제 만들기)을 잇는 내비게이션.
  *
  * @author 길태형
  * @version 1.0, 로컬 글 화면
@@ -41,6 +59,7 @@ fun TechLabNavHost(navController: NavHostController = rememberNavController()) {
                 onOpenPost = { navController.navigate(Routes.post(it)) },
                 onWrite = { navController.navigate(Routes.WRITE) },
                 onSearch = { navController.navigate(Routes.SEARCH) },
+                onStudy = { navController.navigate(Routes.STUDY) },
             )
         }
         composable(Routes.POST, arguments = slugArg) { entry ->
@@ -50,6 +69,7 @@ fun TechLabNavHost(navController: NavHostController = rememberNavController()) {
                 onBack = { navController.popBackStack() },
                 onEdit = { navController.navigate(Routes.edit(it)) },
                 onOpenPost = { navController.navigate(Routes.post(it)) },
+                onGenerate = { navController.navigate(Routes.generate(it)) },
             )
         }
         composable(Routes.WRITE) {
@@ -61,6 +81,56 @@ fun TechLabNavHost(navController: NavHostController = rememberNavController()) {
         composable(Routes.EDIT, arguments = slugArg) { entry ->
             val slug = entry.arguments?.getString("slug").orEmpty()
             WriteScreen(slug, onBack = { navController.popBackStack() }, onSaved = { navController.popBackStack() })
+        }
+        composable(Routes.STUDY) {
+            StudyHomeScreen(
+                onBack = { navController.popBackStack() },
+                onSolve = { mode, post, category -> navController.navigate(Routes.solve(mode, post, category)) },
+                onOpenSet = { navController.navigate(Routes.studySet(it)) },
+                onWrongNote = { navController.navigate(Routes.WRONG) },
+            )
+        }
+        composable(
+            Routes.SOLVE,
+            arguments = listOf("mode", "post", "category").map { name ->
+                navArgument(name) {
+                    type = NavType.StringType
+                    nullable = true
+                    defaultValue = null
+                }
+            },
+        ) { entry ->
+            val args = entry.arguments
+            SolveScreen(
+                mode = SolveMode.fromCode(args?.getString("mode")),
+                postUid = args?.getString("post"),
+                categoryUid = args?.getString("category"),
+                onLeave = { navController.popBackStack() },
+                onOpenPost = { navController.navigate(Routes.post(it)) },
+            )
+        }
+        composable(Routes.STUDY_SET, arguments = slugArg) { entry ->
+            StudySetScreen(
+                slug = entry.arguments?.getString("slug").orEmpty(),
+                onBack = { navController.popBackStack() },
+                onOpenPost = { navController.navigate(Routes.post(it)) },
+                onSolve = { navController.navigate(Routes.solve(SolveMode.POST, it, null)) },
+                onGenerate = { navController.navigate(Routes.generate(it)) },
+            )
+        }
+        composable(Routes.WRONG) {
+            WrongNoteScreen(
+                onBack = { navController.popBackStack() },
+                onOpenSet = { navController.navigate(Routes.studySet(it)) },
+                onSolveWrong = { navController.navigate(Routes.solve(SolveMode.WRONG, null, null)) },
+            )
+        }
+        composable(Routes.GENERATE, arguments = slugArg) { entry ->
+            QuestionGeneratorScreen(
+                slug = entry.arguments?.getString("slug").orEmpty(),
+                onBack = { navController.popBackStack() },
+                onOpenSet = { navController.navigate(Routes.studySet(it)) { popUpTo(Routes.GENERATE) { inclusive = true } } },
+            )
         }
         composable(Routes.SEARCH) {
             SearchScreen(onBack = { navController.popBackStack() }, onOpenPost = { navController.navigate(Routes.post(it)) })

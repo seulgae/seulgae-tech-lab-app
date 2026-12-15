@@ -8,8 +8,8 @@ package com.seulgae.techlab.app.markdown
  */
 data class BlockAnchor(val index: Int, val hash: String)
 
-/** 기준점 하나와 그 블록의 웹 태그 이름(h1, p, li, pre, table, blockquote). */
-data class AnchorEntry(val tag: String, val anchor: BlockAnchor)
+/** 기준점 하나와 그 블록의 웹 태그 이름(h1, p, li, pre, table, blockquote), 해시를 낸 글자(문제 근거 찾기용). */
+data class AnchorEntry(val tag: String, val anchor: BlockAnchor, val text: String = "")
 
 /** 목차 한 줄. */
 data class MdHeading(val id: String, val text: String, val depth: Int, val blockIndex: Int)

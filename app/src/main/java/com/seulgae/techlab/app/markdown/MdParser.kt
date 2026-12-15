@@ -80,7 +80,7 @@ object MdParser {
         }
 
         private fun fill(index: Int, tag: String, text: String): BlockAnchor =
-            BlockAnchor(index, hashText(text)).also { anchors[index] = AnchorEntry(tag, it) }
+            BlockAnchor(index, hashText(text)).also { anchors[index] = AnchorEntry(tag, it, text) }
 
         private fun children(node: Node): List<Node> {
             val list = ArrayList<Node>()
