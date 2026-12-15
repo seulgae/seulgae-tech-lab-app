@@ -10,6 +10,9 @@ import com.seulgae.techlab.app.note.PenSettingsStore
 import com.seulgae.techlab.app.note.data.NoteRepository
 import com.seulgae.techlab.app.post.data.PostRepository
 import com.seulgae.techlab.app.search.RecentSearchStore
+import kotlinx.coroutines.CoroutineScope
+import kotlinx.coroutines.Dispatchers
+import kotlinx.coroutines.SupervisorJob
 import java.time.Clock
 
 /* 앱 설정 DataStore(프로세스에 하나만) */
@@ -25,6 +28,9 @@ class AppContainer(
     val context: Context,
     val clock: Clock = Clock.systemDefaultZone(),
 ) {
+    /** 화면이 닫혀도 끝까지 해야 하는 일(필기 저장 등)을 돌리는 앱 범위. */
+    val appScope: CoroutineScope = CoroutineScope(SupervisorJob() + Dispatchers.Default)
+
     val database: AppDatabase by lazy {
         Room.databaseBuilder(context, AppDatabase::class.java, AppDatabase.NAME).build()
     }
