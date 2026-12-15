@@ -22,6 +22,7 @@ import androidx.compose.material3.PrimaryTabRow
 import androidx.compose.material3.Scaffold
 import androidx.compose.material3.Tab
 import androidx.compose.material3.Text
+import androidx.compose.material3.TextButton
 import androidx.compose.material3.TopAppBar
 import androidx.compose.material3.TopAppBarDefaults
 import androidx.compose.runtime.Composable
@@ -45,7 +46,7 @@ import com.seulgae.techlab.app.ui.theme.TechLabTokens
  */
 @OptIn(ExperimentalMaterial3Api::class)
 @Composable
-fun HomeScreen(onOpenPost: (String) -> Unit, onWrite: () -> Unit, onSearch: () -> Unit) {
+fun HomeScreen(onOpenPost: (String) -> Unit, onWrite: () -> Unit, onSearch: () -> Unit, onStudy: () -> Unit) {
     val container = (LocalContext.current.applicationContext as TechLabApp).container
     val vm: HomeViewModel = viewModel(factory = HomeViewModel.factory(container))
     val tab by vm.tab.collectAsStateWithLifecycle()
@@ -58,7 +59,10 @@ fun HomeScreen(onOpenPost: (String) -> Unit, onWrite: () -> Unit, onSearch: () -
         topBar = {
             TopAppBar(
                 title = { Text("슬개 기술 연구소", style = MaterialTheme.typography.titleMedium) },
-                actions = { IconButton(onClick = onSearch) { Icon(Icons.Filled.Search, contentDescription = "검색") } },
+                actions = {
+                    TextButton(onClick = onStudy) { Text("학습실") }
+                    IconButton(onClick = onSearch) { Icon(Icons.Filled.Search, contentDescription = "검색") }
+                },
                 colors = TopAppBarDefaults.topAppBarColors(containerColor = TechLabTokens.paper),
             )
         },

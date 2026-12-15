@@ -40,7 +40,8 @@ class BlockRegistry {
     fun report(anchor: BlockAnchor, coordinates: LayoutCoordinates) {
         blocks[anchor.index] = anchor.hash to coordinates
         val now = anchor.hash to rectPx(anchor.index)
-        if (now.second == null || lastRects[anchor.index] != now) {
+        /* 바탕이 아직 없어 위치를 모를 때(null)도 같은 값이면 다시 알리지 않는다. 바탕이 잡히면 setSurface 가 알린다 */
+        if (lastRects[anchor.index] != now) {
             lastRects[anchor.index] = now
             version += 1
         }

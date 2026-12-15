@@ -1,5 +1,6 @@
 package com.seulgae.techlab.app.post.ui
 
+import android.widget.Toast
 import androidx.compose.foundation.layout.Arrangement
 import androidx.compose.foundation.layout.Box
 import androidx.compose.foundation.layout.Column
@@ -56,6 +57,8 @@ import com.seulgae.techlab.app.note.ui.NoteViewModel
 import com.seulgae.techlab.app.post.Post
 import com.seulgae.techlab.app.post.PostStatus
 import com.seulgae.techlab.app.ui.formatDate
+import com.seulgae.techlab.app.study.buildReviewPrompt
+import com.seulgae.techlab.app.study.ui.copyText
 import com.seulgae.techlab.app.ui.theme.TechLabTokens
 import kotlinx.coroutines.Dispatchers
 import kotlinx.coroutines.launch
@@ -71,8 +74,15 @@ import java.net.URLDecoder
  */
 @OptIn(ExperimentalMaterial3Api::class)
 @Composable
-fun PostDetailScreen(slug: String, onBack: () -> Unit, onEdit: (String) -> Unit, onOpenPost: (String) -> Unit) {
-    val container = (LocalContext.current.applicationContext as TechLabApp).container
+fun PostDetailScreen(
+    slug: String,
+    onBack: () -> Unit,
+    onEdit: (String) -> Unit,
+    onOpenPost: (String) -> Unit,
+    onGenerate: (String) -> Unit,
+) {
+    val context = LocalContext.current
+    val container = (context.applicationContext as TechLabApp).container
     val vm: PostDetailViewModel = viewModel(key = "post-$slug", factory = PostDetailViewModel.factory(container, slug))
     val post by vm.post.collectAsStateWithLifecycle()
     val loaded by vm.loaded.collectAsStateWithLifecycle()
@@ -186,6 +196,11 @@ fun PostDetailScreen(slug: String, onBack: () -> Unit, onEdit: (String) -> Unit,
                                 onToggleNotes = { notesVisible = !notesVisible },
                                 onToggleResolved = { showResolved = !showResolved },
                                 onDelete = { confirmDelete = true },
+                                onGenerate = { onGenerate(p.slug) },
+                                onCopyReview = {
+                                    val ok = copyText(context, buildReviewPrompt(p.title, p.summary, p.tags, p.bodyMd))
+                                    Toast.makeText(context, if (ok) "AI 검토 프롬프트를 복사했습니다" else "복사하지 못했습니다", Toast.LENGTH_SHORT).show()
+                                },
                             )
                         }
                     }
@@ -294,6 +309,8 @@ private fun DetailMenu(
     onToggleNotes: () -> Unit,
     onToggleResolved: () -> Unit,
     onDelete: () -> Unit,
+    onGenerate: () -> Unit,
+    onCopyReview: () -> Unit,
 ) {
     DropdownMenu(expanded = expanded, onDismissRequest = onDismiss) {
         val next = if (post.status == PostStatus.DONE) PostStatus.DRAFT else PostStatus.DONE
@@ -317,6 +334,14 @@ private fun DetailMenu(
                 onToggleResolved()
             })
         }
+        DropdownMenuItem(text = { Text("문제 만들기") }, onClick = {
+            onDismiss()
+            onGenerate()
+        })
+        DropdownMenuItem(text = { Text("AI 검토 프롬프트 복사") }, onClick = {
+            onDismiss()
+            onCopyReview()
+        })
         DropdownMenuItem(text = { Text("삭제", color = TechLabTokens.danger) }, onClick = {
             onDismiss()
             onDelete()
