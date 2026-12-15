@@ -45,7 +45,12 @@ fun TechLabNavHost(navController: NavHostController = rememberNavController()) {
         }
         composable(Routes.POST, arguments = slugArg) { entry ->
             val slug = entry.arguments?.getString("slug").orEmpty()
-            PostDetailScreen(slug, onBack = { navController.popBackStack() }, onEdit = { navController.navigate(Routes.edit(it)) })
+            PostDetailScreen(
+                slug,
+                onBack = { navController.popBackStack() },
+                onEdit = { navController.navigate(Routes.edit(it)) },
+                onOpenPost = { navController.navigate(Routes.post(it)) },
+            )
         }
         composable(Routes.WRITE) {
             WriteScreen(null, onBack = { navController.popBackStack() }, onSaved = { slug ->
