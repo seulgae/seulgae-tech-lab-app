@@ -18,6 +18,7 @@ import com.seulgae.techlab.app.study.ui.SolveScreen
 import com.seulgae.techlab.app.study.ui.StudyHomeScreen
 import com.seulgae.techlab.app.study.ui.StudySetScreen
 import com.seulgae.techlab.app.study.ui.WrongNoteScreen
+import com.seulgae.techlab.app.sync.ui.SettingsScreen
 
 /** 화면 경로 */
 object Routes {
@@ -31,6 +32,7 @@ object Routes {
     const val STUDY_SET = "study/set/{slug}"
     const val WRONG = "study/wrong"
     const val GENERATE = "study/generate/{slug}"
+    const val SETTINGS = "settings"
 
     fun post(slug: String) = "post/${Uri.encode(slug)}"
 
@@ -45,7 +47,7 @@ object Routes {
 }
 
 /**
- * 홈·글 상세·글쓰기·검색·학습실(홈·풀이·문제집·오답 노트·문제 만들기)을 잇는 내비게이션.
+ * 홈·글 상세·글쓰기·검색·학습실(홈·풀이·문제집·오답 노트·문제 만들기)·설정을 잇는 내비게이션.
  *
  * @author 길태형
  * @version 1.0, 로컬 글 화면
@@ -60,7 +62,11 @@ fun TechLabNavHost(navController: NavHostController = rememberNavController()) {
                 onWrite = { navController.navigate(Routes.WRITE) },
                 onSearch = { navController.navigate(Routes.SEARCH) },
                 onStudy = { navController.navigate(Routes.STUDY) },
+                onSettings = { navController.navigate(Routes.SETTINGS) },
             )
+        }
+        composable(Routes.SETTINGS) {
+            SettingsScreen(onBack = { navController.popBackStack() })
         }
         composable(Routes.POST, arguments = slugArg) { entry ->
             val slug = entry.arguments?.getString("slug").orEmpty()

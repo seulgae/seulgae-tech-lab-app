@@ -111,6 +111,25 @@ class StudyViewModelsTest {
     }
 
     @Test
+    fun finishingOrStoppingAfterRecordingAsksForSync() = runBlocking {
+        val p = post()
+        study.createAll(p, listOf(short))
+        var syncs = 0
+        val vm = SolveViewModel(study, SolveMode.POST, p, null, shuffle = { it }, onRecorded = { syncs++ })
+        await({ vm.state.value.phase }) { it == SolvePhase.SOLVING }
+        var left = false
+        vm.stop { left = true }
+        await({ left }) { it }
+        assertEquals(0, syncs)
+
+        vm.type("MVCC")
+        vm.submit()
+        vm.next()
+        await({ vm.state.value.phase }) { it == SolvePhase.DONE }
+        assertEquals(1, syncs)
+    }
+
+    @Test
     fun shortOverrideCountsAsCorrectAndStopRecordsTheShownResult() = runBlocking {
         val p = post()
         study.createAll(p, listOf(short))
