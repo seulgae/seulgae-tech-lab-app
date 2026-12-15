@@ -10,6 +10,7 @@ import com.seulgae.techlab.app.note.PenSettingsStore
 import com.seulgae.techlab.app.note.data.NoteRepository
 import com.seulgae.techlab.app.post.data.PostRepository
 import com.seulgae.techlab.app.search.RecentSearchStore
+import com.seulgae.techlab.app.study.data.StudyRepository
 import kotlinx.coroutines.CoroutineScope
 import kotlinx.coroutines.Dispatchers
 import kotlinx.coroutines.SupervisorJob
@@ -42,4 +43,6 @@ class AppContainer(
     val noteRepository: NoteRepository by lazy { NoteRepository(database.noteDao(), clock) }
 
     val penSettingsStore: PenSettingsStore by lazy { PenSettingsStore(context.settingsDataStore) }
+
+    val studyRepository: StudyRepository by lazy { StudyRepository(database, clock) }
 }

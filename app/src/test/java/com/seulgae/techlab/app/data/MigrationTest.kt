@@ -8,6 +8,8 @@ import com.seulgae.techlab.app.note.NoteDiff
 import com.seulgae.techlab.app.note.NoteGroup
 import com.seulgae.techlab.app.note.NoteTool
 import com.seulgae.techlab.app.note.data.NoteRepository
+import com.seulgae.techlab.app.study.QuestionDraft
+import com.seulgae.techlab.app.study.data.StudyRepository
 import kotlinx.coroutines.runBlocking
 import kotlinx.serialization.json.Json
 import kotlinx.serialization.json.jsonArray
@@ -47,6 +49,9 @@ class MigrationTest {
         val group = NoteGroup("n1", 0, "h", 0.0, 0.0, 300.0, NoteTool.PEN, "#1f2328", 2.5, emptyList(), false)
         notes.save("p1", NoteDiff(listOf(group), emptyList(), emptyList()))
         assertEquals(listOf(group), notes.load("p1"))
+        val study = StudyRepository(db, Clock.systemUTC())
+        study.createAll("p1", listOf(QuestionDraft(type = "short", difficulty = "basic", question = "q", acceptedAnswers = listOf("a"), explanation = "e")))
+        assertEquals(listOf("q"), study.listForPost("p1").map { it.draft.question })
         db.close()
         context.deleteDatabase(name)
         Unit

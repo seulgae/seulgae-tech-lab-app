@@ -72,7 +72,7 @@ object ReviewSchedule {
     }
 
     /** 시계 기준 한국 날짜로 오늘. */
-    fun today(clock: Clock): LocalDate = LocalDate.now(clock.withZone(ZONE))
+    fun today(clock: Clock): LocalDate = dayOf(clock.instant())
 
     /** 어떤 시각의 한국 날짜. */
     fun dayOf(instant: Instant): LocalDate = instant.atZone(ZONE).toLocalDate()
