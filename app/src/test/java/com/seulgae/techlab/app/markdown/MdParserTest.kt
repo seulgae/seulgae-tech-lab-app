@@ -52,6 +52,6 @@ class MdParserTest {
     fun hashTextIgnoresWhitespaceDifferences() {
         assertEquals("811c9dc5", hashText(""))
         assertEquals(hashText("a b"), hashText("  a \n\t b "))
-        assertEquals(hashText("a b"), hashText("a b"))
+        assertEquals(hashText("a b"), hashText("a\u00a0b"))
     }
 }

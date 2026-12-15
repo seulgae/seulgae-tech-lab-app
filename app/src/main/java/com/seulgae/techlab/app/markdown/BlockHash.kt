@@ -1,9 +1,10 @@
 package com.seulgae.techlab.app.markdown
 
 /* 자바스크립트 정규식 \s 와 String.trim 이 공백으로 보는 글자(웹과 같은 해시를 내려고 그대로 맞춘다) */
-private fun isJsSpace(c: Char): Boolean =
-    c == ' ' || c in '\t'..'\r' || c == ' ' || c == ' ' || c in ' '..' ' ||
-        c == ' ' || c == ' ' || c == ' ' || c == ' ' || c == '　' || c == '﻿'
+private fun isJsSpace(c: Char): Boolean = when (c.code) {
+    0x20, in 0x09..0x0D, 0xA0, 0x1680, in 0x2000..0x200A, 0x2028, 0x2029, 0x202F, 0x205F, 0x3000, 0xFEFF -> true
+    else -> false
+}
 
 /**
  * 블록 글자의 FNV-1a 32비트 해시(16진수 8자리). 웹 `blockAnchors.js` 의 hashText 와 같은 값이다.
